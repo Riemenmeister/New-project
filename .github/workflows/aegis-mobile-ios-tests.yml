@@ -1,0 +1,51 @@
+name: AEGIS Mobile iOS Quality Gate
+
+on:
+  push:
+    paths:
+      - "aria-mobile-ios/**"
+      - ".github/workflows/aegis-mobile-ios-tests.yml"
+  pull_request:
+    paths:
+      - "aria-mobile-ios/**"
+      - ".github/workflows/aegis-mobile-ios-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegis-mobile-ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-tests:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: aria-mobile-ios
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Record Swift toolchain
+        run: swift --version
+
+      - name: Run Swift package tests
+        run: swift test
+
+      - name: Publish safe diagnosis on failure
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Aria iOS self-diagnosis"
+            echo
+            echo "The quality gate stopped without changing permissions, devices, or external systems."
+            echo
+            echo "1. Use the first concrete Swift compiler or test error as the primary cause."
+            echo "2. Reproduce with 'cd aria-mobile-ios && swift test' on macOS before changing code."
+            echo "3. Keep iOS/macOS release and runtime claims on HOLD until this gate passes."
+          } >> "$GITHUB_STEP_SUMMARY"

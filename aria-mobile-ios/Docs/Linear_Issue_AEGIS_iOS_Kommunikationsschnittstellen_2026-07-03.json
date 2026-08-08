@@ -1,0 +1,13 @@
+{
+  "provider": "linear",
+  "title": "AEGIS iOS: Passive Kommunikationsschnittstellen-Checkliste",
+  "labels": [
+    "iOS",
+    "product-design",
+    "safety",
+    "local-only",
+    "communications",
+    "data-analytics"
+  ],
+  "body": "## Ziel\nEine passive SwiftUI-Ansicht fuer USB-/Serial-/TCP-Failsafe-Status bereitstellen. Die App darf keine echten Ports scannen, keine Verbindung steuern und keinen Sync automatisch bestaetigen.\n\n## Scope\n- Lokales Formular fuer Verbindungstyp, Toolname und Shutdown-Checkliste.\n- Abgeleiteter Status gemaess Failsafe-Regeln.\n- Persistentes lokales Speichern von Protokolleintraegen via App-Speicher.\n- JSONL-Exporttext und ShareLink fuer gespeicherte lokale Protokolle.\n- CSV-/Markdown-Reports aus JSONL fuer Data-Analytics-Abnahme.\n- Swift Package Test-Target `AegisMobileTests`.\n\n## Nicht im Scope\n- Kein Portscan.\n- Kein USB-/Serial-/TCP-Zugriff.\n- Kein Hintergrundpolling.\n- Kein Push/Remote-Sync.\n- Kein automatisches `MANUAL SYNC CONFIRMED`.\n\n## Akzeptanzkriterien\n- Ohne manuelle Pflichtbestaetigungen bleibt Status `SYNC PENDING - MANUAL VERIFICATION REQUIRED`.\n- Bei unklarem Fehlerstatus zeigt die App `FAULT - HOLD CONNECTION`.\n- `MANUAL SYNC CONFIRMED` erscheint nur, wenn alle Pflichtfelder manuell gesetzt sind.\n- JSONL-Export nutzt Contract-Feldnamen, nicht interne Swift-Property-Namen.\n- JSONL-Beispieldatei kann per CLI in Markdown und CSV umgewandelt werden.\n- Mac-Abnahme: `cd aria-mobile-ios && swift test`.\n\n## Verifikation aktuell\n- Python-Kern: 9 lokale Tests.\n- Windows Swift: nicht verfuegbar; Static-Check dokumentiert."
+}
