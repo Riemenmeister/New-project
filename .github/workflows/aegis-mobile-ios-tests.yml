@@ -33,8 +33,26 @@ jobs:
       - name: Record Swift toolchain
         run: swift --version
 
-      - name: Run Swift package tests
-        run: swift test
+      - name: Select an available iOS Simulator
+        shell: bash
+        run: |
+          simulator_id="$(
+            xcodebuild -scheme AegisMobile -showdestinations 2>/dev/null \
+              | sed -n '/platform:iOS Simulator/ { /placeholder/d; s/.*id:\([^,}]*\).*/\1/p; }' \
+              | head -n 1 \
+              | xargs
+          )"
+          if [[ -z "$simulator_id" ]]; then
+            echo "No available iOS Simulator destination found." >&2
+            exit 1
+          fi
+          echo "IOS_SIMULATOR_ID=$simulator_id" >> "$GITHUB_ENV"
+
+      - name: Run Swift package tests on iOS Simulator
+        run: >-
+          xcodebuild test
+          -scheme AegisMobile
+          -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID"
 
       - name: Publish safe diagnosis on failure
         if: failure()
@@ -46,6 +64,6 @@ jobs:
             echo "The quality gate stopped without changing permissions, devices, or external systems."
             echo
             echo "1. Use the first concrete Swift compiler or test error as the primary cause."
-            echo "2. Reproduce with 'cd aria-mobile-ios && swift test' on macOS before changing code."
+            echo "2. Reproduce with the same xcodebuild iOS Simulator destination before changing code."
             echo "3. Keep iOS/macOS release and runtime claims on HOLD until this gate passes."
           } >> "$GITHUB_STEP_SUMMARY"
